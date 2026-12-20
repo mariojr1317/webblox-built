@@ -540,17 +540,46 @@ function showLauncher() {
 
 // ---- Boot ---------------------------------------------------------------------
 
+const SW_RELOAD_KEY = "blox.sw.controller-reload";
+
 async function controlled() {
-  if (!("serviceWorker" in navigator)) throw new Error("This browser has no service worker support.");
-  await navigator.serviceWorker.register(new URL("sw.js", ROOT), { scope: ROOT.pathname });
-  await navigator.serviceWorker.ready;
-  if (navigator.serviceWorker.controller) return;
-  // First visit: the worker claims this page once it activates.
-  await new Promise((resolve) => {
-    navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
-    setTimeout(resolve, 3000);
+  if (window.top !== window.self) {
+    throw new Error("Open WebBlox in a new browser tab, not inside an embedded preview. The service worker needs a top-level page.");
+  }
+  if (!window.isSecureContext) {
+    throw new Error("WebBlox needs a secure HTTPS connection for its service worker. Open the forwarded Codespaces HTTPS URL.");
+  }
+  if (!("serviceWorker" in navigator)) {
+    throw new Error("This browser does not support service workers, or your browser administrator has disabled them.");
+  }
+
+  const scriptUrl = new URL("sw.js", ROOT);
+  const registration = await navigator.serviceWorker.register(scriptUrl, {
+    scope: ROOT.pathname,
+    updateViaCache: "none",
   });
-  if (!navigator.serviceWorker.controller) throw new Error("The service worker did not take control of this page. Reload to try again.");
+  await navigator.serviceWorker.ready;
+
+  if (navigator.serviceWorker.controller) {
+    sessionStorage.removeItem(SW_RELOAD_KEY);
+    return registration;
+  }
+
+  // On a first visit, some hosted previews finish activating the worker after
+  // the initial document has loaded. One navigation gives the active worker a
+  // fresh in-scope document to control. The sessionStorage guard prevents loops.
+  if (sessionStorage.getItem(SW_RELOAD_KEY) !== "1" && registration.active) {
+    sessionStorage.setItem(SW_RELOAD_KEY, "1");
+    location.reload();
+    await new Promise(() => {});
+  }
+
+  sessionStorage.removeItem(SW_RELOAD_KEY);
+  const worker = registration.installing || registration.waiting || registration.active;
+  const state = worker?.state || "unknown";
+  throw new Error(
+    `The service worker is registered at ${scriptUrl.pathname} (state: ${state}) but still does not control this page. Open the forwarded HTTPS port in a new tab, then check that Codespaces port 8080 is running. If it still fails, your browser or school administrator may be blocking service workers.`
+  );
 }
 
 function loadScript(src) {
