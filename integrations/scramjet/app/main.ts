@@ -31,7 +31,7 @@ function defaultBloxUrl(): string {
   } else if (current.port) {
     current.port = "8080";
   } else {
-    return "";
+    current.port = "8080";
   }
   current.pathname = "/blox/";
   current.search = "";
@@ -52,10 +52,10 @@ function getBloxBase(): string {
   return url.href;
 }
 
-function getWispUrl(): string {
-  const base = new URL(getBloxBase());
-  const protocol = base.protocol === "https:" ? "wss:" : "ws:";
-  return `${protocol}//${base.host}/wisp/`;
+function wispForBloxBase(base: string): string {
+  const url = new URL(base);
+  const protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  return `${protocol}//${url.host}/wisp/`;
 }
 
 function normalizeRobloxUrl(value: string): string {
@@ -72,6 +72,9 @@ function normalizeRobloxUrl(value: string): string {
 
 async function start(): Promise<void> {
   try {
+    let activeBloxBase = getBloxBase();
+    let activeWisp = wispForBloxBase(activeBloxBase);
+
     setStatus("Registrando el Service Worker de Scramjet…");
     const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
     await navigator.serviceWorker.ready;
@@ -81,25 +84,22 @@ async function start(): Promise<void> {
       throw new Error("Scramjet no pudo activar su Service Worker. Recarga esta pestaña y vuelve a intentarlo.");
     }
 
-    const initialBloxUrl = getBloxBase();
-    const wisp = getWispUrl();
     setStatus("Conectando con el transporte Wisp…");
-
     const controller = new Controller({
       serviceworker: worker,
-      transport: new EpoxyClient({ wisp }),
+      transport: new EpoxyClient({ wisp: activeWisp }),
       scramjetConfig: defaultConfigDev,
     });
     await controller.wait();
 
     const launchPlugin = createBloxLaunchPlugin(ManagedPlugin, {
-      url: (launch) => bloxUrl(getBloxBase(), launch, getWispUrl()),
+      url: (launch) => bloxUrl(activeBloxBase, launch, activeWisp),
       notify: (message) => setStatus(message),
     });
 
     const frame = controller.createFrame(frameEl, { plugins: [launchPlugin] });
-    addressInput.value = HOME_URL;
     frame.go(HOME_URL);
+    addressInput.value = HOME_URL;
 
     addressForm.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -118,14 +118,16 @@ async function start(): Promise<void> {
     reloadButton.addEventListener("click", () => frame.reload());
     applyOriginButton.addEventListener("click", () => {
       try {
-        const updated = getBloxBase();
-        setStatus(`WebBlox configurado en ${updated}. El transporte de Scramjet usará ${getWispUrl()} después de recargar esta página.`);
+        activeBloxBase = getBloxBase();
+        activeWisp = wispForBloxBase(activeBloxBase);
+        controller.setTransport(new EpoxyClient({ wisp: activeWisp }));
+        setStatus(`WebBlox configurado: ${activeBloxBase}. Transporte Wisp actualizado.`);
       } catch (error) {
         setStatus(error instanceof Error ? error.message : String(error));
       }
     });
 
-    setStatus(`Scramjet listo. WebBlox: ${initialBloxUrl}. Pulsa Play en Roblox para abrir el lanzador de WebBlox.`);
+    setStatus(`Scramjet listo. Play abrirá WebBlox en ${activeBloxBase}. Permite las ventanas emergentes.`);
   } catch (error) {
     console.error("[scramjet-webblox]", error);
     setStatus(error instanceof Error ? error.message : String(error));
