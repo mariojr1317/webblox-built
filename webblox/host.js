@@ -492,9 +492,22 @@ function showLauncher() {
   const launcher = document.createElement("main");
   launcher.className = "launcher";
   launcher.innerHTML = `
+    <header class="launcher-header">
+      <div class="launcher-heading">
+        <p class="launcher-eyebrow">WEBBLOX BUILT</p>
+        <h1>Roblox en tu navegador</h1>
+        <p>Busca una experiencia o pega el enlace de un juego para abrirlo con WebBlox.</p>
+      </div>
+      <a class="official-roblox-link" href="https://www.roblox.com/es/home" target="_blank" rel="noopener noreferrer">
+        Abrir Roblox oficial <span aria-hidden="true">↗</span>
+      </a>
+    </header>
+    <aside class="official-roblox-note">
+      Puedes iniciar sesión en Roblox oficial en la otra pestaña. Por seguridad del navegador, esa sesión no se comparte automáticamente con WebBlox.
+    </aside>
     <form role="search">
-      <input type="search" placeholder="Search games or paste a game link" aria-label="Search games or paste a game link" autocomplete="off" spellcheck="false">
-      <button type="submit">Search</button>
+      <input type="search" placeholder="Buscar juegos o pegar un enlace" aria-label="Buscar juegos o pegar un enlace" autocomplete="off" spellcheck="false">
+      <button type="submit">Buscar</button>
     </form>
     <p class="launcher-status" role="status"></p>
     <ul class="launcher-games"></ul>`;
