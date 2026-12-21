@@ -9,7 +9,7 @@ import { logging, server as wisp } from "@mercuryworkshop/wisp-js/server";
 import { BLOX_PREFIX, createBloxHandler } from "./server/blox";
 
 const PORT = Number(process.env.PORT) || 8080;
-const HOST = process.env.HOST || "127.0.0.1";
+const HOST = process.env.HOST || "0.0.0.0";
 
 // The page's epoxy client opens TLS to Roblox through this; nothing else is
 // reachable, so the server is not an open proxy.
