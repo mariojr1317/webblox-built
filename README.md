@@ -28,6 +28,15 @@ straight to a game with `/blox/?placeId=<id>` (`&gameInstanceId=<job id>` for
 one server of it). Joining needs a signed-in Roblox session; see
 [Signing in](#signing-in).
 
+## Automatic GitHub Codespaces startup
+
+The repository includes a Dev Container configuration. Create or rebuild the Codespace using the repository's Dev Container; its first setup installs Bun, installs dependencies and downloads the WebClientApp engine. Whenever the Codespace starts, it launches both services automatically:
+
+- Port 5173: Scramjet Roblox browser (opens automatically).
+- Port 8080: WebBlox game client.
+
+Both forwarded ports are configured as private. On an existing Codespace, run **Codespaces: Rebuild Container** once so the new configuration is applied. The initial setup takes time because the Roblox engine download is about 255 MB.
+
 ## How it works
 
 ```mermaid
