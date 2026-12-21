@@ -8,11 +8,11 @@ if ! command -v bun >/dev/null 2>&1; then
 fi
 
 # Avoid starting duplicate servers when Codespaces reruns its start hook.
-if ! curl -fsS --max-time 2 http://127.0.0.1:8080/blox/ >/dev/null 2>&1; then
+if ! curl -sS --max-time 2 http://127.0.0.1:8080/blox/ -o /dev/null >/dev/null 2>&1; then
   nohup bun start > /tmp/webblox-server.log 2>&1 < /dev/null &
 fi
 
-if ! curl -fsS --max-time 2 http://127.0.0.1:5173/ >/dev/null 2>&1; then
+if ! curl -sS --max-time 2 http://127.0.0.1:5173/ -o /dev/null >/dev/null 2>&1; then
   nohup bun run dev:scramjet > /tmp/scramjet-server.log 2>&1 < /dev/null &
 fi
 
