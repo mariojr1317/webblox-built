@@ -1,0 +1,19 @@
+{
+  "name": "WebBlox + Roblox browser",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "forwardPorts": [5173, 8080],
+  "portsAttributes": {
+    "5173": {
+      "label": "Roblox browser (Scramjet)",
+      "onAutoForward": "openBrowser",
+      "visibility": "private"
+    },
+    "8080": {
+      "label": "WebBlox game client",
+      "onAutoForward": "silent",
+      "visibility": "private"
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash .devcontainer/start-services.sh"
+}
