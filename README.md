@@ -20,7 +20,7 @@ bun run fetch:webblox   # ~255 MB into vendor/webblox/engine/
 bun start               # http://127.0.0.1:8080/blox/
 ```
 
-`PORT` and `HOST` change where it listens. The page must be served over HTTPS
+`PORT` and `HOST` change where it listens. The server listens on `0.0.0.0` by default so Codespaces can forward port 8080; keep that forwarded port private. The page must be served over HTTPS
 (or from `localhost`) for service workers and `SharedArrayBuffer`.
 
 Open `/blox/` for a small launcher (search, or paste a game link), or go
@@ -115,6 +115,10 @@ resumes. A new version replaces the old one. Rerun it to update.
 4. Open `/blox/?placeId=…` in a new tab or popup, never an iframe.
 
 ## Scramjet integration
+
+A ready-to-run Scramjet 2 Roblox browser is included in `integrations/scramjet/app/`. Start WebBlox in one terminal with `bun start`, then start the Roblox browser in a second terminal with `bun run dev:scramjet`. Forward ports 8080 and 5173 over HTTPS in Codespaces and keep both ports private. Open the port 5173 page; it loads Roblox and redirects Play links into WebBlox on port 8080.
+
+**Session limitation:** the browser and WebBlox use different ports, so signing in to Roblox in the Scramjet view does not sign WebBlox in. The integration intentionally does not ask you to copy or share session cookies. A game may therefore reject the join until Roblox provides a supported sign-in flow for this client.
 
 `integrations/scramjet/plugin.ts` is a Scramjet 2 frame plugin. Inside the
 proxy it catches every way roblox.com launches the desktop app
